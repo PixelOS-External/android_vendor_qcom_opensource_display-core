@@ -24,6 +24,9 @@ cc_library_shared {
         "-Wno-unused-parameter",
         "-Wall",
         "-Werror",
-    ],
+    ] + select(soong_config_variable("qtidisplay", "snapalloc_stock_handle_layout"), {
+        true: ["-DSNAPALLOC_STOCK_HANDLE_LAYOUT"],
+        default: [],
+    }),
     srcs: ["*.cpp"],
 }
