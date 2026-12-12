@@ -412,7 +412,15 @@ Error SnapMetadataManager::PlaneLayoutsHelper(SnapMetadata *metadata, SnapHandle
       }
       *static_cast<vendor_qti_hardware_display_common_BufferLayout *>(out_get) = layout;
     } else {
-      if (metadata->isStandardMetadataSet[GET_STANDARD_METADATA_STATUS_INDEX(
+      // Stock OPlus gralloc keeps reporting the allocated layout after a crop is set. Recomputing
+      // it from the crop gives wrong strides and plane offsets to the OPlus camera.
+#ifdef SNAPALLOC_STOCK_HANDLE_LAYOUT
+      constexpr bool layout_follows_crop = false;
+#else
+      constexpr bool layout_follows_crop = true;
+#endif
+      if (layout_follows_crop &&
+          metadata->isStandardMetadataSet[GET_STANDARD_METADATA_STATUS_INDEX(
               (int64_t)vendor_qti_hardware_display_common_MetadataType::CROP)]) {
         int width = 0, height = 0;
         width = metadata->crop.right;
